@@ -1,7 +1,8 @@
 return {
-  "williamboman/mason.nvim",
+  -- mason was transferred to the mason-org organization
+  "mason-org/mason.nvim",
   dependencies = {
-    "williamboman/mason-lspconfig.nvim",
+    "mason-org/mason-lspconfig.nvim",
     "WhoIsSethDaniel/mason-tool-installer.nvim",
   },
   config = function()
@@ -24,31 +25,42 @@ return {
       },
     })
 
+    -- list of LSP servers for mason to install
+    local servers = {
+      "ts_ls",
+      "html",
+      "cssls",
+      "lua_ls",
+      "emmet_ls",
+      "prismals",
+      "pyright",
+      "dockerls",
+      "helm_ls",
+      "jsonls",
+      "sqlls",
+      "gopls",
+    }
+
     mason_lspconfig.setup({
-      -- list of servers for mason to install
-      ensure_installed = {
-        "ts_ls",
-        "html",
-        "cssls",
-        "lua_ls",
-        "emmet_ls",
-        "prismals",
-        "pyright",
-        "dockerls",
-        "helm_ls",
-        "jsonls",
-        "sqlls",
-      },
+      ensure_installed = servers,
+      -- enabled servers are started via vim.lsp.enable(), picking up the
+      -- vim.lsp.config() defs in lspconfig.lua. (setup_handlers was removed in
+      -- mason-lspconfig v2.) Use an explicit allowlist rather than `true` so
+      -- non-server tools that mason has installed (stylua, vim-language-server)
+      -- are never auto-started as language servers.
+      automatic_enable = servers,
     })
 
     mason_tool_installer.setup({
       ensure_installed = {
-        "vim-language-server",
-        "prettier",
-        "stylua",
-        "eslint_d",
+        "prettier", -- prettier formatter
+        -- stylua is installed via `cargo install stylua`, not mason: the mason
+        -- prebuilt binary requires a newer GLIBC than this host has (2.31)
+        "eslint_d", -- js/ts linter
+        "black", -- python formatter
+        "isort", -- python import sorter
+        "pylint", -- python linter
       },
-      auto_update = true,
     })
   end,
 }
