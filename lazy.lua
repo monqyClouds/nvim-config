@@ -21,5 +21,9 @@ require("lazy").setup(
     change_detection = {
       notify = false,
     },
+    -- no plugin here needs luarocks; skip the hererocks build
+    rocks = {
+      enabled = false,
+    },
   }
 )

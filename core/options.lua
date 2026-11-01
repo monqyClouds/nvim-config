@@ -30,6 +30,22 @@ opt.backspace = "indent,eol,start" -- allow backspace on indent, end of line or 
 
 -- clipboard
 opt.clipboard:append("unnamedplus") -- use system clipboard as default register
+if vim.fn.has("wsl") == 1 then
+  -- WSL has no X/Wayland clipboard, so go through the Windows one
+  local paste = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))'
+  vim.g.clipboard = {
+    name = "WslClipboard",
+    copy = { ["+"] = "clip.exe", ["*"] = "clip.exe" },
+    paste = { ["+"] = paste, ["*"] = paste },
+    cache_enabled = 0,
+  }
+elseif vim.env.SSH_TTY then
+  -- over SSH (the remote server): copy to the local machine's clipboard via OSC 52
+  vim.g.clipboard = "osc52"
+end
+
+-- sessions: auto-session wants local options saved with the session
+opt.sessionoptions:append("localoptions")
 
 -- split windows
 opt.splitright = true -- split vertical window to the right
